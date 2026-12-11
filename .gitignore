@@ -1,0 +1,29 @@
+
+# Python environment and cache
+.venv/
+__pycache__/
+*.pyc
+
+# Local database
+waste_guide.db
+*.db
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Backup files
+app_backup.*
+index_backup.*
+*.bak
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

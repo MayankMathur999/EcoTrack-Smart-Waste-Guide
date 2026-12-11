@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoTrack — Smart Waste Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+[hidden] {
+  display: none !important;
+}
+
+#adminLoginPanel input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 7px 0 16px;
+  padding: 12px;
+  border: 1px solid #d7e2da;
+  border-radius: 10px;
+  font: inherit;
+}
+
+#adminLoginPanel label {
+  display: block;
+  font-weight: 600;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">♻</div>
+    <div>
+      <b>EcoTrack</b>
+      <small>SMART WASTE GUIDE</small>
+    </div>
+  </div>
+
+  <div class="side-label">WORKSPACE</div>
+
+  <nav>
+    <button class="nav active" data-page="overview"><span>▦</span> Overview</button>
+    <button class="nav" data-page="explore"><span>⌕</span> Waste Explorer</button>
+    <button class="nav" data-page="schedule"><span>▣</span> Pickup Schedule</button>
+    <button class="nav" data-page="map"><span>⌖</span> Drop-off Map</button>
+    <button class="nav" data-page="reports"><span>⚑</span> Community Reports</button>
+    <button class="nav" data-page="admin"><span>▤</span> Admin Dashboard</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="impact-card">
+      <div class="impact-icon">🌱</div>
+      <b>Small actions. Big impact.</b>
+      <p>Make every disposal decision count.</p>
+    </div>
+
+    <div class="profile">
+      <div class="avatar">G</div>
+      <div>
+        <b>Guest User</b>
+        <small>Community member</small>
+      </div>
+      <span class="online"></span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <div class="eyebrow">FRIDAY, DECEMBER 4, 2026</div>
+    <h1 id="pageTitle">Good evening <span>🌿</span></h1>
+  </div>
+
+  <div class="top-actions">
+    <div class="location-pill">
+      ⌖ <span id="locationText">Kishangarh, Rajasthan</span>
+    </div>
+    <button class="icon-btn" title="Notifications">♧</button>
+    <div class="avatar">G</div>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section class="page active" id="overview">
+
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="hero-tag">♻ YOUR NEIGHBOURHOOD, A LITTLE GREENER</div>
+      <h2>Waste less.<br><em>Live better.</em></h2>
+      <p>Know what goes where, stay on top of collection days, and help keep your community clean.</p>
+      <button class="primary" onclick="showPage('explore')">
+        Explore waste guide <span>→</span>
+      </button>
+    </div>
+
+    <div class="hero-art">
+      <div class="sun"></div>
+      <div class="plant plant-one">🌿</div>
+      <div class="recycle-bin">
+        <div class="bin-lid"></div>
+        <div class="bin-body"><span>♻</span></div>
+      </div>
+      <div class="plant plant-two">🪴</div>
+      <div class="hero-ground"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">YOUR IMPACT AT A GLANCE</div>
+      <h3>Community snapshot</h3>
+    </div>
+    <span class="muted">Live demo data</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-top"><span>Items in guide</span><span class="stat-icon green">♧</span></div>
+      <strong id="statItems">50</strong>
+      <small>Disposal tips available</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><span>Community reports</span><span class="stat-icon orange">⚑</span></div>
+      <strong id="statReports">0</strong>
+      <small>Reports submitted</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><span>Awaiting review</span><span class="stat-icon blue">◷</span></div>
+      <strong id="statPending">0</strong>
+      <small>Community reports</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top"><span>Waste categories</span><span class="stat-icon purple">▦</span></div>
+      <strong id="statCats">12</strong>
+      <small>Ways to sort smarter</small>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="panel quick-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">GET STARTED</div>
+          <h3>What would you like to do?</h3>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button onclick="showPage('explore')">
+          <span class="quick-icon qi-green">⌕</span>
+          <b>Identify an item</b>
+          <small>Find the right disposal method</small>
+          <span class="arrow">↗</span>
+        </button>
+
+        <button onclick="showPage('schedule')">
+          <span class="quick-icon qi-blue">▣</span>
+          <b>Check collection</b>
+          <small>See upcoming pickup days</small>
+          <span class="arrow">↗</span>
+        </button>
+
+        <button onclick="showPage('reports')">
+          <span class="quick-icon qi-orange">⚑</span>
+          <b>Report an issue</b>
+          <small>Help keep your area clean</small>
+          <span class="arrow">↗</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel next-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">UP NEXT</div>
+          <h3>Collection schedule</h3>
+        </div>
+        <button class="text-btn" onclick="showPage('schedule')">View all →</button>
+      </div>
+      <div id="nextSchedule" class="schedule-mini"></div>
+    </div>
+  </div>
+
+  <div class="notice">
+    ⓘ <span><b>Local data note:</b> Collection times and map pins in this demo are illustrative. Confirm schedules and facility details with your municipal authority before relying on them.</span>
+  </div>
+</section>
+
+<!-- WASTE EXPLORER -->
+<section class="page" id="explore">
+  <div class="page-intro">
+    <div class="eyebrow">KNOW BEFORE YOU THROW</div>
+    <h2>Waste Explorer</h2>
+    <p>Search an item or upload a photo to learn how to dispose of it responsibly.</p>
+  </div>
+
+  <div class="panel search-panel">
+    <div class="search-row">
+      <div class="searchbox">
+        <span>⌕</span>
+        <input id="itemSearch" placeholder="Try ‘battery’, ‘pizza box’, ‘plastic bottle’..." oninput="loadItems()">
+        <kbd>SEARCH</kbd>
+      </div>
+
+      <label class="upload-btn">
+        ▧ Identify from photo
+        <input id="photoInput" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+
+    <div id="photoResult" class="photo-result"></div>
+    <div class="filter-row" id="categoryFilters"></div>
+    <div id="itemsGrid" class="items-grid"></div>
+  </div>
+</section>
+
+<!-- PICKUP SCHEDULE -->
+<section class="page" id="schedule">
+  <div class="page-intro">
+    <div class="eyebrow">DON'T MISS PICKUP DAY</div>
+    <h2>Pickup Schedule</h2>
+    <p>Collection schedule for your selected demo area.</p>
+  </div>
+
+  <div class="notice warning">
+    ⓘ Sample schedule only — replace with verified municipal collection data.
+  </div>
+
+  <div class="schedule-grid" id="scheduleGrid"></div>
+
+  <div class="pickup-layout">
+
+    <div class="panel pickup-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">REQUEST A COLLECTION</div>
+          <h3>Schedule a waste pickup</h3>
+        </div>
+        <span class="quick-icon qi-green">♻</span>
+      </div>
+
+      <form id="pickupForm">
+        <label>Waste type
+          <select id="pickupWasteType" required>
+            <option value="Wet Waste">Wet Waste</option>
+            <option value="Dry Waste">Dry Waste</option>
+            <option value="Plastic Waste">Plastic Waste</option>
+            <option value="Paper & Cardboard">Paper & Cardboard</option>
+            <option value="E-waste">E-waste</option>
+            <option value="Garden Waste">Garden Waste</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <label>Preferred pickup date
+          <input id="pickupDate" type="date" required>
+        </label>
+
+        <label>Pickup address
+          <textarea id="pickupAddress" minlength="5" maxlength="300" placeholder="House number, street, area, city" required></textarea>
+        </label>
+
+        <label>Contact number or email
+          <input id="pickupContact" type="text" minlength="5" maxlength="40" placeholder="Your contact details" required>
+        </label>
+
+        <label>Additional notes <span class="muted">(optional)</span>
+          <textarea id="pickupNotes" maxlength="500" placeholder="Any useful instructions"></textarea>
+        </label>
+
+        <button class="primary full" type="submit">Submit pickup request →</button>
+        <div id="pickupConfirmation" class="pickup-confirmation" aria-live="polite"></div>
+
+        <small class="form-hint">Demo only: this records a request in the local project database. It does not notify a real municipal collection service.</small>
+      </form>
+    </div>
+
+    <div class="panel pickup-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">REQUEST LOOKUP</div>
+          <h3>Track your pickup</h3>
+        </div>
+      </div>
+
+      <label>Pickup tracking ID
+        <input id="trackRequestId" placeholder="Example: PK-1A2B3C4D">
+      </label>
+
+      <button class="secondary full" type="button" id="trackPickupBtn">Track request</button>
+      <div id="pickupTrackingResult" class="pickup-tracking-result" aria-live="polite"></div>
+
+      <div class="pickup-history-head">
+        <b>Recent requests</b>
+        <button class="text-btn" type="button" id="refreshPickupBtn">Refresh</button>
+      </div>
+
+      <div id="myPickupRequests">
+        <div class="empty">Submit a request to see it here.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notice warning">
+    Pickup requests are demo records only. No real collection booking or municipal dispatch occurs.
+  </div>
+</section>
+
+<!-- DROP-OFF MAP -->
+<section class="page" id="map">
+  <div class="page-intro">
+    <div class="eyebrow">DISPOSE RESPONSIBLY</div>
+    <h2>Nearby Drop-off Points</h2>
+    <p>Explore sample collection points. These markers are placeholders, not verified facilities.</p>
+  </div>
+
+  <div class="panel map-panel">
+    <div id="mapView"></div>
+    <div id="dropoffList" class="dropoff-list"></div>
+  </div>
+</section>
+
+<!-- COMMUNITY REPORTS -->
+<section class="page" id="reports">
+  <div class="page-intro">
+    <div class="eyebrow">MAKE YOUR VOICE COUNT</div>
+    <h2>Community Reports</h2>
+    <p>Spot an overflowing bin or illegal dumping? Share the location with the community.</p>
+  </div>
+
+  <div class="report-layout">
+
+    <div class="panel report-form">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">SUBMIT A REPORT</div>
+          <h3>Help clean up your area</h3>
+        </div>
+        <span class="quick-icon qi-orange">⚑</span>
+      </div>
+
+      <form id="reportForm">
+        <label>Issue type
+          <select id="reportType">
+            <option>Overflowing bin</option>
+            <option>Illegal dumping</option>
+            <option>Missed collection</option>
+            <option>Hazardous waste</option>
+            <option>Other</option>
+          </select>
+        </label>
+
+        <label>What did you notice?
+          <textarea id="reportDescription" placeholder="Add a short description..." required minlength="5" maxlength="500"></textarea>
+        </label>
+
+        <div class="coord-row">
+          <label>Latitude
+            <input id="reportLat" type="number" step="any" value="26.5900" required>
+          </label>
+          <label>Longitude
+            <input id="reportLng" type="number" step="any" value="74.8600" required>
+          </label>
+        </div>
+
+        <button type="button" class="secondary full" id="locateBtn">⌖ Use my current location</button>
+        <button class="primary full" type="submit">Submit community report →</button>
+
+        <small class="form-hint">Demo mode: reports are stored locally in the project database. Login and anti-spam controls are not enabled.</small>
+      </form>
+    </div>
+
+    <div class="panel reports-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">COMMUNITY ACTIVITY</div>
+          <h3>Recent reports</h3>
+        </div>
+        <span class="live-tag">● LIVE</span>
+      </div>
+      <div id="reportsList"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD + LOGIN -->
+<section class="page" id="admin">
+
+  <!-- Login form: shown when the admin is not authenticated -->
+  <div id="adminLoginPanel" class="panel" style="max-width:480px;margin:24px auto;padding:28px;">
+
+    <div class="eyebrow">SECURE ACCESS</div>
+    <h2 style="margin:8px 0 6px;">Admin login</h2>
+    <p class="muted" style="margin-bottom:20px;">
+      Sign in to manage pickup requests and community reports.
+    </p>
+
+    <form id="adminLoginForm">
+
+      <label>
+        Username
+        <input
+          id="adminUsername"
+          name="username"
+          type="text"
+          autocomplete="username"
+          required
+          maxlength="100"
+          placeholder="Enter admin username"
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          id="adminPassword"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          maxlength="200"
+          placeholder="Enter admin password"
+        >
+      </label>
+
+      <button class="primary full" id="adminLoginBtn" type="submit">
+        Sign in to Admin Dashboard →
+      </button>
+
+      <p id="adminLoginMessage" role="alert" style="margin-top:12px;color:#b45309;"></p>
+
+    </form>
+  </div>
+
+  <!-- Dashboard: shown only after successful authentication -->
+  <div id="adminDashboardContent" hidden>
+
+    <div class="admin-toolbar" style="justify-content:flex-end;gap:12px;">
+      <button class="secondary" id="adminLogoutBtn" type="button">Log out</button>
+    </div>
+
+    <div class="page-intro">
+      <div class="eyebrow">LOCAL DEMO CONTROL CENTER</div>
+      <h2>Admin Dashboard</h2>
+      <p>Review pickup requests, update collection statuses and manage community reports.</p>
+    </div>
+
+    <div class="admin-toolbar">
+      <div>
+        <b>Operations overview</b>
+        <small>Data is loaded from the local SQLite database.</small>
+      </div>
+      <button class="secondary" id="refreshAdminBtn" type="button">↻ Refresh dashboard</button>
+    </div>
+
+    <div class="admin-stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Total pickup requests</span><span class="stat-icon green">▣</span></div>
+        <strong id="adminTotalPickups">0</strong>
+        <small>All submitted requests</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Requested</span><span class="stat-icon orange">◷</span></div>
+        <strong id="adminRequested">0</strong>
+        <small>Awaiting scheduling</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Scheduled</span><span class="stat-icon blue">▦</span></div>
+        <strong id="adminScheduled">0</strong>
+        <small>Awaiting collection</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Collected</span><span class="stat-icon purple">✓</span></div>
+        <strong id="adminCollected">0</strong>
+        <small>Completed pickups</small>
+      </div>
+
+    </div>
+
+    <div class="admin-grid">
+
+      <div class="panel admin-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">COLLECTION OPERATIONS</div>
+            <h3>Pickup requests</h3>
+          </div>
+          <span class="live-tag">● LOCAL DATA</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Request</th>
+                <th>Waste / Date</th>
+                <th>Address & contact</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="adminPickupRows">
+              <tr><td colspan="5" class="empty">Loading pickup requests…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel admin-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">WASTE MIX</div>
+            <h3>Pickup categories</h3>
+          </div>
+        </div>
+
+        <div id="adminWasteBreakdown" class="admin-breakdown">
+          <div class="empty">No pickup data yet.</div>
+        </div>
+
+        <div class="admin-summary-note">
+          <b id="adminTotalReports">0</b> community reports ·
+          <b id="adminOpenReports">0</b> open for review
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel admin-panel admin-reports">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">COMMUNITY MODERATION</div>
+          <h3>Community reports</h3>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Issue</th>
+              <th>Description / Location</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody id="adminReportRows">
+            <tr><td colspan="5" class="empty">Loading reports…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <span>♻ EcoTrack</span> · Built for cleaner communities
+  <span class="footer-right">Smart Local Waste & Recycling Guide</span>
+</footer>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+
+</body>
+</html>
